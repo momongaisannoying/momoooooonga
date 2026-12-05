@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>최애 사랑 대폭발</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gaegu:wght@700&family=Jua&display=swap">
+<style>
+/* 한 화면 장난감: 하늘색 PPT 배경, 가운데 입력창, 그 위로 글자 난장판. 일부러 단일 테마 */
+:root{--sky:#7fd8ff;--sea:#2f8fff;--pink:#ff3fa4;--yellow:#fff23a;--lime:#5dff6b;--ink:#25106b;--paper:#fff;
+--word:'Black Han Sans','Jua',sans-serif;--cute:'Jua',sans-serif;--hand:'Gaegu',cursive}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{overflow:hidden;background:linear-gradient(var(--sky) 0 45%,var(--sea));color:var(--ink);font-family:var(--cute);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#stage{position:fixed;inset:0;overflow:hidden;cursor:pointer}
+.it{position:absolute;left:0;top:0;white-space:nowrap;pointer-events:none;will-change:transform;line-height:1.2}
+.it span{display:inline-block;paint-order:stroke fill;-webkit-text-stroke:6px var(--ink);animation:wob .7s ease-in-out infinite alternate}
+.name{font-family:var(--word)}
+.love{font-family:var(--hand)}
+.love span{-webkit-text-stroke-color:var(--paper)}
+@keyframes wob{from{transform:rotate(-9deg) scale(.92)}to{transform:rotate(9deg) scale(1.12)}}
+.tw{position:absolute;pointer-events:none;color:var(--yellow);text-shadow:0 0 8px var(--paper);animation:tw 1.6s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(.3) rotate(0);opacity:.4}50%{transform:scale(1.2) rotate(90deg);opacity:1}}
+#start{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));text-align:center;z-index:2}
+h1{margin:0;font:400 clamp(44px,12vw,104px)/1.15 var(--word);background:linear-gradient(#fff23a,#ff8a00 35%,#ff3fa4 65%,#8b2cff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(3px 3px 0 #fff) drop-shadow(5px 6px 0 #25106b);animation:wob 1s ease-in-out infinite alternate;text-wrap:balance}
+p{margin:0;font:700 clamp(22px,5vw,30px) var(--hand)}
+form{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+input,button{font:400 22px var(--cute);color:var(--ink);border-radius:999px;border:5px ridge var(--pink);padding:10px 20px}
+input{background:var(--paper);width:min(300px,80vw);text-align:center;user-select:text;-webkit-user-select:text}
+button{background:linear-gradient(var(--paper),var(--yellow) 45%,#ffb800);cursor:pointer}
+:focus-visible{outline:4px dashed var(--ink);outline-offset:3px}
+#bar{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:3}
+#bar button{font-size:17px;padding:6px 14px}
+#count{background:var(--paper);border-radius:999px;padding:6px 14px;border:3px dotted var(--sea)}
+#bar label{display:flex;align-items:center;gap:6px;background:var(--paper);border-radius:999px;padding:4px 14px;border:3px dotted var(--pink)}
+#speed{width:110px;padding:0;border:0;accent-color:var(--pink)}
+#egg{position:fixed;left:50%;top:42%;translate:-50% -50%;width:min(520px,calc(100% - 48px));box-sizing:border-box;padding:18px;text-align:center;font:400 clamp(26px,7vw,44px)/1.4 var(--word);white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere;background:var(--yellow);border:10px ridge var(--pink);border-radius:30px;z-index:4;pointer-events:none;animation:wob .8s ease-in-out infinite alternate}
+body.rainbow{background:linear-gradient(135deg,#ff9ac9,#ffd27a,#fff79a,#a8ffb0,#8fe3ff,#c9a6ff)}
+body.legend{background:radial-gradient(circle,#fffbd0,#ffd000 55%,#ff7ac0)}
+</style>
+<div id="stage"></div>
+<main id="start">
+  <h1>★최애 사랑해★</h1>
+  <p>너의 최애는 누구니?! (⁄ ⁄•⁄ω⁄•⁄ ⁄)</p>
+  <form id="f">
+    <input id="n" maxlength="20" placeholder="최애 이름 쓰기" aria-label="최애 이름" autocomplete="off">
+    <button>사랑 발사!! 💘</button>
+  </form>
+</main>
+<div id="egg" role="status" hidden></div>
+<div id="bar" hidden>
+  <span id="count"></span>
+  <label>속도 🐢<input id="speed" type="range" min="0.2" max="4" step="0.1" value="1" aria-label="속도">🐇</label>
+  <button id="pause">잠깐 멈춰</button>
+  <button id="reset">최애 바꾸기</button>
+</div>
+<script>
+const $=id=>document.getElementById(id), stage=$('stage');
+const colors=['#ff3fa4','#fff23a','#5dff6b','#ff8a00','#b04bff','#00e5ff','#ff3b3b'];
+const lines=['사랑해!!!','{n} 짱!!!','♡{n}♡ 영원해','너밖에 없어ㅠㅠ','{n} 없인 못 살아','우주최강 {n}','심장 폭발💥','결혼...아니 행복해!!','{n} 포에버★','귀여워 미쳐!!!','오늘도 최고야👍'];
+const pick=a=>a[Math.random()*a.length|0], rand=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let items=[], name='', paused=calm, total=0;
+
+for(let i=0;i<35;i++){
+  const s=document.createElement('i'); s.className='tw'; s.textContent=pick(['✦','★','✧','♥']);
+  s.style.cssText=`left:${rand(0,97)}%;top:${rand(0,97)}%;font-size:${rand(14,40)}px;animation-delay:-${rand(0,2)}s;font-style:normal`;
+  document.body.insertBefore(s,$('start'));
+}
+function add(isName,x,y){
+  const el=document.createElement('div'), t=document.createElement('span');
+  el.className='it '+(isName?'name':'love');
+  t.textContent=isName?name:pick(lines).replaceAll('{n}',name);
+  const c=pick(colors);
+  t.style.color=c; if(!isName&&c==='#fff23a')t.style.color='#ff3fa4';
+  t.style.fontSize=(isName?rand(36,Math.min(88,innerWidth/7)):rand(22,40))+'px';
+  t.style.animationDelay=-rand(0,1)+'s';
+  el.append(t); stage.append(el);
+  const w=el.offsetWidth,h=el.offsetHeight;
+  const it={el,w,h,
+    x:Math.max(0,Math.min(innerWidth-w,x==null?rand(0,innerWidth):x-w/2)),
+    y:Math.max(0,Math.min(innerHeight-h,y==null?rand(0,innerHeight):y-h/2)),
+    vx:rand(80,320)*pick([-1,1]), vy:rand(80,320)*pick([-1,1])};
+  el.style.transform=`translate(${it.x}px,${it.y}px)`;
+  items.push(it);
+  if(items.length>160)items.shift().el.remove();
+  total++; $('count').textContent=`사랑 ${total}개 💖`;
+  if(eggs[total])egg(eggs[total]);
+}
+function burst(x,y){
+  for(let i=0;i<8;i++){
+    const s=document.createElement('i'); s.textContent=pick(['💖','✨','⭐','🌈','💕']);
+    s.style.cssText='position:fixed;left:0;top:0;font-size:26px;pointer-events:none;font-style:normal';
+    document.body.append(s);
+    const a=i/8*6.283;
+    s.animate([{transform:`translate(${x-13}px,${y-13}px)`,opacity:1},{transform:`translate(${x-13+Math.cos(a)*100}px,${y-13+Math.sin(a)*100}px) rotate(360deg)`,opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>s.remove();
+  }
+}
+const eggs={
+  100:{msg:'🎉 사랑 100개 돌파!! 🎉\n{n}도 감동했대 (아마도)',icons:['💖','💕','💘']},
+  500:{msg:'🌈 사랑 500개!!! 🌈\n이 정도면 {n} 전문가',icons:['🌈','🦄','🍭','⭐'],cls:'rainbow'},
+  1000:{msg:'👑 사랑 1000개 👑\n전설의 {n} 덕후 인정!!\n손가락은 괜찮니...?',icons:['👑','🏆','🎊','💎'],cls:'legend'}
+};
+let eggTimer;
+function egg(e){
+  $('egg').textContent=e.msg.replaceAll('{n}',name); $('egg').hidden=false;
+  clearTimeout(eggTimer); eggTimer=setTimeout(()=>$('egg').hidden=true,4500);
+  if(e.cls)document.body.className=e.cls;
+  if(calm)return;
+  for(let i=0;i<70;i++){
+    const d=document.createElement('i'); d.textContent=pick(e.icons);
+    d.style.cssText=`position:fixed;left:${rand(0,92)}%;top:0;font-size:${rand(20,44)}px;pointer-events:none;font-style:normal`;
+    document.body.append(d);
+    d.animate([{transform:'translateY(-60px)'},{transform:`translateY(${innerHeight+60}px) rotate(${rand(-360,360)}deg)`}],{duration:rand(1500,3000),delay:rand(0,1200),fill:'both'}).onfinish=()=>d.remove();
+  }
+}
+let last=performance.now();
+(function loop(now){
+  const dt=Math.min(.05,Math.max(0,((now||last)-last)/1000)); last=now||last;
+  if(!paused)for(const p of items){
+    const k=dt*$('speed').value; p.x+=p.vx*k; p.y+=p.vy*k;
+    const mx=Math.max(0,innerWidth-p.w), my=Math.max(0,innerHeight-p.h);
+    if(p.x<0||p.x>mx){p.vx=(p.x<0?1:-1)*Math.abs(p.vx);p.x=Math.max(0,Math.min(mx,p.x))}
+    if(p.y<0||p.y>my){p.vy=(p.y<0?1:-1)*Math.abs(p.vy);p.y=Math.max(0,Math.min(my,p.y))}
+    p.el.style.transform=`translate(${p.x}px,${p.y}px)`;
+  }
+  requestAnimationFrame(loop);
+})();
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  name=$('n').value.trim();
+  if(!name){$('n').placeholder='이름을 써야지!!!';$('n').focus();return}
+  $('n').blur(); $('start').hidden=true; $('bar').hidden=false;
+  for(let i=0;i<14;i++)add(i%2===0);
+  burst(innerWidth/2,innerHeight/2);
+});
+stage.addEventListener('pointerdown',e=>{
+  if(!name)return;
+  add(Math.random()<.4,e.clientX,e.clientY); burst(e.clientX,e.clientY);
+});
+const label=()=>$('pause').textContent=paused?'다시 움직여':'잠깐 멈춰';
+label();
+$('pause').onclick=()=>{paused=!paused;label()};
+$('reset').onclick=()=>{items.forEach(i=>i.el.remove());items=[];total=0;name='';clearTimeout(eggTimer);$('egg').hidden=true;document.body.className='';$('n').value='';$('start').hidden=false;$('bar').hidden=true;$('n').focus()};
+</script>
